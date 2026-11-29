@@ -307,4 +307,21 @@ describe("a malformed file", () => {
     expect(errorOf(() => saveConfig({ transcription: { kind: "none" } }, env)).message).toMatch(/not valid JSON/);
     expect(readFileSync(file, "utf8")).toBe("{ broken");
   });
+it("shows a clear error when the config was saved by a newer version", () => {
+    writeConfig({ version: 2 });
+
+    const error = errorOf(() => loadConfig(env));
+
+    expect(error.message).toContain("saved by a newer version of Clipy Local");
+    expect(error.message).toContain("update Clipy Local");
+  });
+
+  it("does not overwrite a config saved by a newer version", () => {
+    writeConfig({ version: 2, model: null });
+
+    const original = readFileSync(file, "utf8");
+
+    expect(() => saveConfig({ model: null }, env)).toThrow(ConfigError);
+    expect(readFileSync(file, "utf8")).toBe(original);
+  });
 });
