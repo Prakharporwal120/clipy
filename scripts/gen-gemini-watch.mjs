@@ -39,7 +39,7 @@ function tomlLiteral(value) {
 }
 
 function render() {
-  const { frontmatter, body } = parseSkill(readFileSync(skillPath, "utf8"));
+  const { frontmatter, body } = parseSkill(readFileSync(skillPath, "utf8").replace(/\r\n/g, "\n"));
   assert.ok(frontmatter.description, "the watch skill has no description");
   // Gemini shows a one-line description in /help; take the skill's first sentence.
   const description = frontmatter.description.split(/(?<=\.)\s/)[0].trim();
@@ -59,7 +59,7 @@ const generated = render();
 if (process.argv.includes("--check")) {
   let current = null;
   try {
-    current = readFileSync(tomlPath, "utf8");
+    current = readFileSync(tomlPath, "utf8").replace(/\r\n/g, "\n");
   } catch {
     current = null;
   }

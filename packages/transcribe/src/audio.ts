@@ -42,7 +42,11 @@ function runFfmpeg(args: string[], signal?: AbortSignal, keepStderr = 64 * 1024)
     proc.stderr.setEncoding("utf8");
     proc.stderr.on("data", (d: string) => {
       stderr += d;
-      if (stderr.length > keepStderr * 2) stderr = stderr.slice(-keepStderr);
+      if (stderr.length > keepStderr * 2) {
+  const headSize = Math.floor(keepStderr / 2);
+  const tailSize = keepStderr - headSize;
+  stderr = `${stderr.slice(0, headSize)}\n...[stderr truncated]...\n${stderr.slice(-tailSize)}`;
+}
     });
     proc.on("error", (err: NodeJS.ErrnoException) => {
       processError = err;

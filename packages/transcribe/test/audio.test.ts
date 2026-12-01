@@ -112,6 +112,32 @@ describe.skipIf(!hasFfmpeg)("audio streams written in metadata", () => {
     await extractAudio(titled, out, undefined, "mix");
     expect((await readWavInfo(out)).durationSec).toBeGreaterThan(0.9);
   });
+    it("counts audio tracks when a later stream has very long metadata", async () => {
+    const metadata = join(dir, "long-lyrics.ffmeta");
+    const lines = Array.from(
+      { length: 2900 },
+      (_, i) => `Transcript line ${i}: listen to this recording.`,
+    );
+
+    writeFileSync(metadata, `;FFMETADATA1\nLYRICS=${lines.join("\\\n")}\n`);
+
+    const tagged = join(dir, "long-metadata.mka");
+    ff([
+      "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
+      "-f", "lavfi", "-i", "sine=frequency=880:duration=1",
+      "-f", "ffmetadata", "-i", metadata,
+      "-map", "0:a", "-map", "1:a",
+      "-c:a", "pcm_s16le",
+      "-map_metadata:s:a:1", "2:g",
+      tagged,
+    ]);
+
+    expect(await countAudioTracks(tagged)).toBe(2);
+
+    const out = join(dir, "long-metadata-second.wav");
+    await extractAudio(tagged, out, undefined, 1);
+    expect((await readWavInfo(out)).durationSec).toBeCloseTo(1, 1);
+  });
 });
 
 describe.skipIf(!hasFfmpeg)("extractAudio with more than one audio track", () => {

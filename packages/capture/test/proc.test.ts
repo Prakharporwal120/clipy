@@ -86,6 +86,7 @@ describe("findExecutable on Windows", () => {
   });
 
   it("honours PATHEXT and does not double an extension already there", () => {
+    
     const withCmd = tempDir();
     const cmd = stub(withCmd, "tool.CMD");
     expect(findExecutable("tool", "win32", { PATH: withCmd, PATHEXT: ".CMD" })).toBe(cmd);
@@ -94,7 +95,17 @@ describe("findExecutable on Windows", () => {
     const exe = stub(withExe, "ffmpeg.exe");
     expect(findExecutable("ffmpeg.exe", "win32", { PATH: withExe })).toBe(exe);
   });
+  it("ignores empty PATHEXT entries", () => {
+    const dir = tempDir();
+    const exe = stub(dir, "tool.EXE");
 
+    expect(
+      findExecutable("tool", "win32", {
+        PATH: dir,
+        PATHEXT: ";;.EXE;",
+    }),
+  ).toBe(exe);
+});
   it("reads the Path spelling of the variable", () => {
     const dir = tempDir();
     const tool = stub(dir, "tool.EXE");
